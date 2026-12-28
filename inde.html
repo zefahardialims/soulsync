@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoulSync</title>
+<meta name="claude:search" content="SoulSync versi interaktif: kuis refleksi diri 12 pernyataan dengan skala bunga yang tumbuh dari 1 sampai 7, lanjut otomatis setelah memilih. Hasilnya kartu profil berupa bunga dengan animasi kelopak. Tampilan gelap berwarna neon lembut. Terinspirasi Faith Maturity Scale, bukan tes tervalidasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140d26;--bg2:#2a1450;--card:#211538;--ink:#fff;--mute:#b9b0d0;--line:#3d2d63;--acc:#ffc928;--accink:#1a1030;
+--head:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#fff6ea;--bg2:#ffd9ec;--card:#fff;--ink:#21123d;--mute:#6a5c86;--line:#e6d6f0;--acc:#7b3fe4;--accink:#fff}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:17px/1.55 var(--body);padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);overflow-x:hidden}
+main{max-width:520px;margin:0 auto;padding:22px 0 44px;min-height:100vh}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(2.6rem,12vw,3.8rem);font-weight:800}
+h2{font-size:1.9rem;font-weight:800}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}
+.screen{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--acc);color:var(--accink);font-weight:600;font-size:1.05rem;margin-top:16px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sticker{display:inline-block;background:var(--acc);color:var(--accink);font-weight:600;padding:4px 14px;border-radius:999px;transform:rotate(-3deg);margin-bottom:14px}
+.hero{font-size:5rem;line-height:1;margin:6px 0 10px;display:inline-block;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(8deg) scale(1.06)}}
+.dots{display:flex;gap:6px;margin:4px 0 22px}
+.dots i{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--acc)}
+.q{font-family:var(--head);font-weight:800;font-size:1.65rem;line-height:1.2;margin-bottom:20px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 18px;margin-bottom:9px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:transform .12s,border-color .2s,background .2s}
+.opt .e{font-size:1.7rem;width:36px;text-align:center;flex:none;filter:grayscale(1);opacity:.6;transition:all .2s}
+.opt .n{font-weight:600;color:var(--mute);width:14px}
+.opt:active{transform:scale(.97)}
+.opt[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.opt[aria-pressed="true"] .e{filter:none;opacity:1;transform:scale(1.25)}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+.chk input{width:24px;height:24px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.load{text-align:center;padding-top:20vh}
+.load .hero{font-size:6rem;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.2)}}
+#res{--pc:#ffc928}
+.rcard{border-radius:28px;overflow:hidden;background:var(--card);border:2px solid var(--pc);box-shadow:0 0 40px color-mix(in srgb,var(--pc) 35%,transparent)}
+.rcard svg{display:block;width:100%;height:auto}
+.rbody{padding:20px}
+.rbody h1{color:var(--pc);margin-bottom:6px}
+.sc{margin:14px 0}
+.sc .l{display:flex;justify-content:space-between;font-weight:600}
+.sc .t{height:12px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}
+.sc .t i{display:block;height:100%;width:0;border-radius:6px;background:var(--pc);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.det h3{margin:16px 0 4px;color:var(--pc);font-size:1.15rem}
+.det p{margin:0}
+canvas#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.screen,.hero,.load .hero{animation:none}.sc .t i,.opt,.btn{transition:none}}
+
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.45;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#ff5fa2;left:-20vmax;top:-20vmax}
+.aurora i:nth-child(2){background:#6b5bff;right:-25vmax;top:10vmax;animation-duration:24s;animation-delay:-6s}
+.aurora i:nth-child(3){background:#27e0b0;left:5vmax;bottom:-30vmax;animation-duration:21s;animation-delay:-3s}
+@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.2)}}
+@media (prefers-color-scheme:light){.aurora i{opacity:.3}}
+.fl{position:fixed;top:-10vh;z-index:-1;pointer-events:none;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.btn,.opt{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.pt{position:fixed;z-index:9;pointer-events:none;font-size:1.4rem;will-change:transform}
+.spark{position:fixed;z-index:8;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+#plant{display:inline-block;line-height:1;transition:font-size .45s cubic-bezier(.3,1.6,.5,1)}
+#plant.pop{animation:wob .5s}
+@keyframes wob{40%{transform:scale(1.35) rotate(-10deg)}}
+.opt.dim{opacity:.45}
+.opt[aria-pressed="true"]{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.03)}}
+#snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.1rem}
+.rcard{transition:transform .15s;will-change:transform}
+.rcard svg{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.aurora i,.fl,.rcard svg{animation:none}}
+.ref{margin-top:18px;font-size:.9rem}
+.ref h3{font-size:1.15rem}
+.ref p{padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+.ref p:last-child{margin:0}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<button id="snd" type="button" aria-label="Nyalakan atau matikan suara">🔇</button>
+<main>
+
+<section class="screen" id="s-welcome">
+  <span class="sticker">12 pernyataan · ±3 menit</span>
+  <div class="hero" aria-hidden="true">🌻</div>
+  <h1>SoulSync</h1>
+  <p>Cek bagaimana keyakinanmu hadir di hidupmu dan di hubunganmu dengan orang lain. Ketuk satu jawaban, lalu lanjut. Di akhir, kamu dapat satu bunga yang jadi profilmu.</p>
+  <button class="btn" id="go-disc">Gas mulai</button>
+</section>
+
+<section class="screen" id="s-disc" hidden>
+  <h2>Baca dulu ya</h2>
+  <div class="card">
+    <p>Profil dan pernyataan di platform ini merupakan bagian dari tes reflektif-eksperimental yang terinspirasi dari FMS (Faith Maturity Scale) dan belum diuji keakuratannya. Mohon gunakan hanya sebagai refleksi pribadi, bukan sebagai asesmen mengenai kepribadian maupun keseluruhan perilaku Anda.</p>
+    <p id="datanote"></p>
+    <label class="chk"><input type="checkbox" id="agree"><span id="agreetxt">Saya mengerti.</span></label>
+  </div>
+  <button class="btn" id="go-instr" disabled>Lanjut</button>
+  <button class="btn ghost" data-go="welcome">Kembali</button>
+</section>
+
+<section class="screen" id="s-instr" hidden>
+  <h2>Cara mainnya</h2>
+  <div class="card">
+    <p>Ada 12 pernyataan, satu per layar. Ketuk bunga yang paling menggambarkan dirimu saat ini, dari <b>🌱 tumbuh pelan</b> sampai <b>🌻 mekar penuh</b>.</p>
+    <p>Setelah mengetuk, kamu langsung lanjut. Salah ketuk? Tekan Kembali.</p>
+    <p>Tidak ada jawaban benar atau salah. Jawab sejujurnya, bukan seperti yang kamu harapkan.</p>
+  </div>
+  <button class="btn" id="go-q">Mulai jawab</button>
+  <button class="btn ghost" data-go="disc">Kembali</button>
+</section>
+
+<section class="screen" id="s-q" hidden>
+  <div style="display:flex;align-items:center;gap:12px"><span id="plant" aria-hidden="true">🌱</span><span class="mute" id="qnum"></span></div>
+  <div class="dots" id="dots"></div>
+  <div class="q" id="qtext" aria-live="polite"></div>
+  <div id="opts" role="group" aria-label="Pilihan jawaban"></div>
+  <button class="btn ghost" id="back">Kembali</button>
+</section>
+
+<section class="screen load" id="s-load" hidden>
+  <div class="hero" aria-hidden="true">🌱</div>
+  <h2>Meracik bungamu…</h2>
+  <p class="mute">Sebentar ya</p>
+</section>
+
+<section class="screen" id="s-res" hidden>
+  <div class="rcard">
+    <div id="art"></div>
+    <div class="rbody">
+      <div class="mute">Profilmu</div>
+      <h1 id="pname"></h1>
+      <p id="pshort"></p>
+      <div id="scores"></div>
+    </div>
+  </div>
+  <button class="btn" id="go-det">Lihat detail profil</button>
+  <button class="btn ghost" id="share">Bagikan hasilku</button>
+  <button class="btn ghost" id="again">Ulangi</button>
+</section>
+
+<section class="screen" id="s-det" hidden>
+  <h2 id="dname"></h2>
+  <div class="card det" id="dbody"></div>
+  <button class="btn" id="go-end">Selesai</button>
+  <button class="btn ghost" data-go="res">Kembali</button>
+</section>
+
+<section class="screen" id="s-end" hidden>
+  <div class="hero" aria-hidden="true">🌼</div>
+  <h2>Makasih udah ikut!</h2>
+  <p>Semoga refleksi ini bikin kamu makin kenal dirimu sendiri. Hasil ini hanya gambaran saat ini dan bisa berubah seiring waktu.</p>
+  <div class="card ref">
+    <h3>Referensi</h3>
+    <p>Benson, P. L., Donahue, M. J., &amp; Erickson, J. A. (1993). The Faith Maturity Scale: Conceptualization, measurement, and empirical validation. <i>Research in the Social Scientific Study of Religion, 5</i>, 1–26.</p>
+    <p>Slater, W., Hall, T. W., &amp; Edwards, K. J. (2003). Measuring religion and spirituality: Where are we and where are we going? In T. W. Hall &amp; M. R. McMinn (Eds.), <i>Spiritual formation, counseling, and psychotherapy</i> (pp. 235–260). Nova Science Publishers.</p>
+  </div>
+  <button class="btn" id="restart">Ke awal</button>
+</section>
+
+</main>
+<script>
+// Isi dengan alamat web app Google Apps Script agar jawaban tersimpan (anonim). Kosong = tidak ada yang disimpan.
+const SAVE_URL = "";
+
+const ITEMS = [
+ {id:0,d:"V",t:"Di keseharianku ada waktu untuk merenungkan kembali seperti apa keyakinanku telah memengaruhi diri dan kehidupanku."},
+ {id:3,d:"V",t:"Keyakinanku memengaruhi caraku berpikir dan bertindak setiap hari."},
+ {id:7,d:"V",t:"Keyakinanku selama ini membantuku menentukan benar dan salah."},
+ {id:14,d:"V",t:"Aku mencari kesempatan untuk mengembangkan diriku secara spiritual."},
+ {id:15,d:"V",t:"Aku meluangkan waktu untuk berdoa atau bermeditasi."},
+ {id:34,d:"V",t:"Dalam menjalani kehidupan, aku merasa tertuntun karena keyakinan spiritualku."},
+ {id:6,d:"H",t:"Di waktu luangku aku membantu orang yang membutuhkan bantuan atau keperluan."},
+ {id:8,d:"H",t:"Aku melakukan hal-hal yang membantu melindungi lingkungan."},
+ {id:13,d:"H",t:"Aku berusaha ikut terlibat dalam memperjuangkan keadilan sosial, sekecil apa pun bentuknya."},
+ {id:17,d:"H",t:"Aku menerima orang-orang yang memiliki keyakinan agama berbeda dariku."},
+ {id:21,d:"H",t:"Banyak waktu dan sumber daya yang kumiliki yang disisihkan untuk membantu orang lain."},
+ {id:33,d:"H",t:"Aku berusaha lebih untuk menunjukkan kasih kepada orang-orang yang kutemui."}
+];
+const LABELS = ["Tidak Sama Sekali","Jarang Sekali","Terkadang-kadang","Beberapa Kali","Seringkali","Hampir Selalu","Selalu"];
+const EMOJI = ["😶","🌱","🌿","🌼","🌸","🌺","🌻"];
+const PROFILES = {
+ HH:{code:"X",name:"Sunshine",color:"#ffc928",
+  g:"Kamu memadukan kedalaman batin dengan kepedulian pada sesama. Keyakinanmu terasa dalam sikap dan tindakan sehari-hari. Seperti bunga matahari di bukit yang menghadap cahaya, apa yang kamu rawat di dalam diri ikut menghangatkan dan menopang ruang di sekitarmu.",
+  k:"Penghayatan pribadi dan kepedulian sosialmu saling menguatkan.",
+  a:"Menjaga agar semangat berbagi tetap ditopang waktu untuk diri sendiri.",
+  s:"Hal apa yang paling menjaga semangatmu untuk terus berbagi?"},
+ LL:{code:"Y",name:"Moonlight",color:"#a99bff",
+  g:"Penghayatan pribadi dan keterlibatan sosialmu sedang di tahap awal, seperti fajar yang baru terbit. Seperti tunas di bawah langit malam, diamnya bukan berarti tidak ada pertumbuhan, melainkan waktu tenang sebelum arahmu sendiri terbentuk.",
+  k:"Kamu terbuka untuk menyadari dan menjajaki arah yang ingin kamu tuju.",
+  a:"Mencoba satu kebiasaan kecil, untuk dirimu maupun untuk orang lain.",
+  s:"Satu hal kecil apa yang bisa kamu mulai minggu ini?"},
+ HL:{code:"Z",name:"Dawn",color:"#ff9e7d",
+  g:"Kamu punya kedalaman batin dan ketenangan yang kuat dalam menjalani keyakinanmu. Seperti teratai di sudut yang teduh, kejelasanmu tumbuh dari dalam. Sebelum atau tanpa harus terlihat di kehidupan ramai.",
+  k:"Hubungan pribadimu dengan nilai dan keyakinanmu terasa kokoh.",
+  a:"Menyalurkan kedalaman itu ke tindakan nyata bagi orang di sekitarmu.",
+  s:"Bagaimana nilai yang kamu pegang bisa hadir dalam hidup orang lain?"},
+ LH:{code:"W",name:"Breeze",color:"#5ee6b0",
+  g:"Kamu peduli dan aktif bagi orang lain, dan kebaikanmu terasa dalam tindakan nyata. Seperti sebuah daisy, dimana hidup membawamu, maka keyakinanmu akan ikut berjalan beberapa langkah di belakangmu.",
+  k:"Kamu mudah bergerak untuk membantu dan terlibat.",
+  a:"Menyediakan ruang untuk merenung dan menghayati keyakinan secara pribadi.",
+  s:"Kapan kamu punya waktu tenang untuk bertanya apa yang menggerakkanmu?"}
+};
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let order = [], answers = {}, idx = 0, result = null, busy = false;
+
+function show(n){
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + n);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+const fmt = n => n.toFixed(1).replace(".", ",");
+const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms || 12); } catch (e) {} };
+
+const END = "Anda berhak berhenti kapan saja dengan menutup tab ini. Terima kasih atas ketertarikannya, semoga hasil dan hari Anda menyenangkan! :)";
+$("datanote").textContent = (SAVE_URL
+  ? "Jawaban Anda disimpan secara anonim (tanpa nama atau email) untuk keperluan uji coba tugas kuliah. "
+  : "Jawaban Anda tidak disimpan dan hanya dipakai untuk menampilkan hasil profil di akhir tes. ") + END;
+if (SAVE_URL) $("agreetxt").textContent = "Saya mengerti dan setuju jawabanku disimpan secara anonim.";
+$("go-disc").onclick = () => show("disc");
+$("agree").onchange = e => $("go-instr").disabled = !e.target.checked;
+$("go-instr").onclick = () => show("instr");
+$("go-q").onclick = start;
+
+function shuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function start(){
+  order = shuffle(ITEMS); answers = {}; idx = 0; result = null; busy = false;
+  const d = $("dots"); d.innerHTML = "<i></i>".repeat(12);
+  show("q"); renderQ();
+}
+function renderQ(){
+  const it = order[idx];
+  $("qnum").textContent = "Pernyataan " + (idx + 1) + " dari 12";
+  const pl = $("plant");
+  pl.textContent = STAGES[idx]; pl.style.fontSize = (1.8 + idx * 0.22) + "rem";
+  [...$("dots").children].forEach((el, i) => el.classList.toggle("on", i <= idx));
+  const q = $("qtext"); q.textContent = it.t;
+  q.style.animation = "none"; void q.offsetWidth; q.style.animation = reduce ? "none" : "in .3s ease both";
+  const box = $("opts"); box.innerHTML = "";
+  for (let n = 1; n <= 7; n++){
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.setAttribute("aria-pressed", answers[it.id] === n ? "true" : "false");
+    b.innerHTML = '<span class="n">' + n + '</span><span class="e">' + EMOJI[n-1] + '</span><span>' + LABELS[n-1] + '</span>';
+    b.onclick = e => pick(it.id, n, b, e);
+    box.appendChild(b);
+  }
+}
+function pick(id, n, el, e){
+  if (busy) return;
+  busy = true; answers[id] = n; buzz(8 + n * 4);
+  [...$("opts").children].forEach(c => { c.setAttribute("aria-pressed", c === el ? "true" : "false"); c.classList.toggle("dim", c !== el); });
+  const r = el.getBoundingClientRect();
+  burst((e && e.clientX) || r.left + r.width / 2, (e && e.clientY) || r.top + r.height / 2, 4 + n * 2, EMOJI[n-1]);
+  tone(n);
+  const pl = $("plant"); pl.classList.remove("pop"); void pl.offsetWidth; pl.classList.add("pop");
+  setTimeout(() => {
+    busy = false;
+    if (idx < 11){ idx++; renderQ(); } else finish();
+  }, reduce ? 0 : 320);
+}
+$("back").onclick = () => {
+  if (busy) return;
+  if (idx > 0){ idx--; renderQ(); } else show("instr");
+};
+
+function finish(){
+  let v = 0, h = 0;
+  ITEMS.forEach(it => { if (it.d === "V") v += answers[it.id]; else h += answers[it.id]; });
+  const vAvg = v / 6, hAvg = h / 6;
+  const key = (vAvg >= 4 ? "H" : "L") + (hAvg >= 4 ? "H" : "L");
+  result = {v, h, vAvg, hAvg, key};
+  save();
+  show("load");
+  setTimeout(reveal, reduce ? 0 : 1400);
+}
+function reveal(){
+  const p = PROFILES[result.key];
+  $("s-res").style.setProperty("--pc", p.color);
+  $("s-det").style.setProperty("--pc", p.color);
+  $("art").innerHTML = scene(result.key);
+  $("pname").textContent = p.name;
+  $("pshort").textContent = p.g.split(". ")[0] + ".";
+  $("scores").innerHTML = bar("Pribadi", result.vAvg) + bar("Sosial", result.hAvg);
+  $("dname").textContent = p.name;
+  $("dbody").innerHTML = "<h3>Gambaran</h3><p>" + p.g + "</p><h3>Kekuatan</h3><p>" + p.k +
+    "</p><h3>Area berkembang</h3><p>" + p.a + "</p><h3>Saran refleksi</h3><p>" + p.s + "</p>";
+  show("res");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll(".sc .t i").forEach(i => i.style.width = i.dataset.w + "%");
+  }));
+  petals(p.color);
+  burst(innerWidth / 2, innerHeight * 0.3, 26, PEMO[result.key]);
+  tone(7);
+}
+function bar(label, avg){
+  return '<div class="sc"><div class="l"><span>' + label + '</span><b>' + (avg >= 4 ? "Tinggi" : "Rendah") + '</b></div></div>';
+}
+function save(){
+  if (!SAVE_URL || !$("agree").checked) return;
+  const ids = [0,3,7,14,15,34,6,8,13,17,21,33];
+  const body = JSON.stringify({
+    answers: ids.map(i => answers[i]),
+    vertical: result.v, horizontal: result.h, profile: PROFILES[result.key].code
+  });
+  try { fetch(SAVE_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body}); } catch (e) {}
+}
+$("go-det").onclick = () => show("det");
+$("go-end").onclick = () => show("end");
+function reset(){ $("agree").checked = false; $("go-instr").disabled = true; show("welcome"); }
+$("again").onclick = start;
+$("restart").onclick = reset;
+$("share").onclick = async () => {
+  const p = PROFILES[result.key];
+  const text = "Profil SoulSync-ku: " + p.name + " 🌸 Coba juga ya!";
+  try {
+    if (navigator.share) await navigator.share({text, url: location.href});
+    else { await navigator.clipboard.writeText(text + " " + location.href); $("share").textContent = "Tersalin ✓"; }
+  } catch (e) {}
+};
+
+// Animasi kelopak jatuh
+function petals(color){
+  if (reduce) return;
+  const c = $("fx"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = [color, "#ffffff", "#ff9ecb", "#ffd34d"];
+  const ps = Array.from({length: 46}, () => ({
+    x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5,
+    r: 5 + Math.random() * 7, vy: 1.6 + Math.random() * 2.2, vx: -1 + Math.random() * 2,
+    a: Math.random() * 6, va: -0.06 + Math.random() * 0.12, col: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  let t = 0;
+  (function f(){
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => {
+      p.y += p.vy; p.x += p.vx + Math.sin(p.a) * 0.8; p.a += p.va;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a);
+      x.fillStyle = p.col; x.beginPath(); x.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, 6.3); x.fill(); x.restore();
+    });
+    if (++t < 260) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+// ===== Latar animasi, respons klik, suara =====
+const STAGES = ["🌱","🌱","🌿","🌿","🍀","🌷","🌷","🌼","🌼","🌸","🌺","🌻"];
+const PEMO = {HH:"🌻", LL:"🌙", HL:"🌅", LH:"🌼"};
+(function floaters(){
+  if (reduce) return;
+  const em = ["🌸","🌼","🌿","✨","🌺","🍃"];
+  for (let i = 0; i < 14; i++){
+    const f = document.createElement("span");
+    f.className = "fl"; f.setAttribute("aria-hidden", "true");
+    f.textContent = em[i % em.length];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = (14 + Math.random() * 22) + "px";
+    f.style.animationDuration = (16 + Math.random() * 18) + "s";
+    f.style.animationDelay = (-Math.random() * 30) + "s";
+    document.body.appendChild(f);
+  }
+})();
+function burst(x, y, n, emoji){
+  if (reduce) return;
+  for (let i = 0; i < n; i++){
+    const p = document.createElement("span");
+    p.className = "pt"; p.textContent = emoji;
+    p.style.left = x + "px"; p.style.top = y + "px";
+    document.body.appendChild(p);
+    const a = Math.random() * 6.28, d = 60 + Math.random() * 120;
+    p.animate([
+      {transform: "translate(-50%,-50%) scale(.4)", opacity: 1},
+      {transform: "translate(calc(-50% + " + Math.cos(a) * d + "px),calc(-50% + " + (Math.sin(a) * d - 40) + "px)) scale(" + (1 + Math.random()) + ") rotate(" + Math.random() * 360 + "deg)", opacity: 0}
+    ], {duration: 700 + Math.random() * 400, easing: "cubic-bezier(.2,.8,.3,1)"}).onfinish = () => p.remove();
+  }
+}
+document.addEventListener("pointerdown", e => {
+  const t = e.target.closest(".btn,.opt");
+  if (!t || t.disabled) return;
+  if (!reduce){
+    const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const s = document.createElement("span");
+    s.className = "rip";
+    s.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
+    t.appendChild(s); setTimeout(() => s.remove(), 600);
+  }
+  if (t.classList.contains("btn")) burst(e.clientX, e.clientY, 5, "✨");
+});
+let lastSpark = 0;
+addEventListener("pointermove", e => {
+  const c = document.querySelector(".rcard");
+  if (c && !$("s-res").hidden && !reduce){
+    c.style.transform = "perspective(900px) rotateY(" + ((e.clientX / innerWidth - .5) * 10) + "deg) rotateX(" + (-(e.clientY / innerHeight - .5) * 8) + "deg)";
+  }
+  if (reduce || e.pointerType === "touch") return;
+  const t = performance.now(); if (t - lastSpark < 40) return; lastSpark = t;
+  const s = document.createElement("i");
+  s.className = "spark"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+  document.body.appendChild(s);
+  s.animate([{transform: "scale(1)", opacity: .9}, {transform: "scale(0)", opacity: 0}], {duration: 600}).onfinish = () => s.remove();
+});
+let sndOn = false, ac;
+function tone(n){
+  if (!sndOn) return;
+  try {
+    ac = actx();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3][n - 1];
+    g.gain.setValueAtTime(.12, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .35);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .36);
+  } catch (e) {}
+}
+function actx(){
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+// Musik latar ambient yang dibuat langsung oleh browser (tanpa file, bebas hak cipta)
+const CHORDS = [[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,261.6,329.6,440],[196,246.9,293.7,392]];
+let ci = 0, bgT = null, bgGain = null;
+function pad(){
+  const a = actx(), t = a.currentTime, f = CHORDS[ci++ % CHORDS.length];
+  f.forEach((hz, i) => {
+    const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = "triangle"; o.frequency.value = i === 0 ? hz / 2 : hz;
+    lp.type = "lowpass"; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + 2); g.gain.linearRampToValueAtTime(0, t + 7.5);
+    o.connect(lp); lp.connect(g); g.connect(bgGain); o.start(t); o.stop(t + 7.6);
+  });
+  [1, 3, 5].forEach(k => {
+    const o = a.createOscillator(), g = a.createGain(), st = t + k * 1.4 + Math.random() * .5;
+    o.type = "sine"; o.frequency.value = f[Math.floor(Math.random() * 4)] * 2;
+    g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(.025, st + .05); g.gain.exponentialRampToValueAtTime(.0005, st + 1.2);
+    o.connect(g); g.connect(bgGain); o.start(st); o.stop(st + 1.3);
+  });
+}
+function bgStart(){
+  const a = actx(); bgGain = a.createGain(); bgGain.connect(a.destination);
+  pad(); bgT = setInterval(pad, 6000);
+}
+function bgStop(){
+  clearInterval(bgT); bgT = null;
+  if (bgGain){ bgGain.gain.setValueAtTime(bgGain.gain.value, ac.currentTime); bgGain.gain.linearRampToValueAtTime(0, ac.currentTime + .6); }
+}
+$("snd").onclick = () => {
+  sndOn = !sndOn; $("snd").textContent = sndOn ? "🔊" : "🔇";
+  if (sndOn){ bgStart(); tone(5); } else bgStop();
+};
+document.addEventListener("visibilitychange", () => {
+  if (!ac) return;
+  if (document.hidden) ac.suspend(); else if (sndOn) ac.resume();
+});
+
+// Ilustrasi bunga (SVG sederhana)
+function flower(cx, cy, r, n, petal, center, stem){
+  let s = stem ? '<line x1="' + cx + '" y1="' + (cy + r*0.4) + '" x2="' + cx + '" y2="170" stroke="#3f7d4f" stroke-width="4"/>' : "";
+  for (let i = 0; i < n; i++){
+    s += '<ellipse cx="' + cx + '" cy="' + (cy - r*0.62) + '" rx="' + (r*0.28) + '" ry="' + (r*0.5) +
+      '" fill="' + petal + '" transform="rotate(' + (i * 360 / n) + ' ' + cx + ' ' + cy + ')"/>';
+  }
+  return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r*0.34) + '" fill="' + center + '"/>';
+}
+function scene(k){
+  const w = 'viewBox="0 0 240 180" role="img" aria-label="Ilustrasi profil"';
+  const A = k === "HH" ? "" : "";
+  if (k === "HH") return '<svg ' + w + '><rect width="240" height="180" fill="#bfe3f5"/><circle cx="200" cy="34" r="20" fill="#ffd34d"/>' +
+    '<ellipse cx="90" cy="190" rx="190" ry="60" fill="#7bbf6a"/>' + flower(110, 88, 52, 14, "#ffc928", "#7a4a1d", true) + '</svg>';
+  if (k === "LL") return '<svg ' + w + '><rect width="240" height="180" fill="#26325e"/><circle cx="188" cy="36" r="18" fill="#f4efd3"/>' +
+    '<ellipse cx="120" cy="170" rx="150" ry="46" fill="#3a5a8c"/>' + flower(120, 128, 40, 8, "#f6a9c7", "#ffe08a", false) + '</svg>';
+  if (k === "HL") return '<svg ' + w + '><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd3f2"/><stop offset="1" stop-color="#ffd9b8"/></linearGradient></defs>' +
+    '<rect width="240" height="180" fill="url(#dg)"/><circle cx="60" cy="112" r="26" fill="#ffe7a8"/>' +
+    '<ellipse cx="120" cy="176" rx="160" ry="46" fill="#9bb8d9"/>' + flower(140, 124, 40, 8, "#f8b6cf", "#ffe08a", false) + '</svg>';
+  return '<svg ' + w + '><rect width="240" height="180" fill="#d6ecf7"/><ellipse cx="120" cy="196" rx="210" ry="52" fill="#8cc88a"/>' +
+    '<path d="M10 50 Q60 30 110 50 T210 44" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>' +
+    '<path d="M30 80 Q80 64 130 80 T230 76" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>' +
+    flower(55, 118, 26, 12, "#ffffff", "#f5c542", true) + flower(120, 96, 32, 12, "#ffffff", "#f5c542", true) +
+    flower(182, 122, 24, 12, "#ffffff", "#f5c542", true) + '</svg>';
+}
+</script>
+</body>
+</html>
